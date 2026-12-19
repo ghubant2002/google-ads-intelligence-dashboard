@@ -830,10 +830,13 @@ function viewSimulator() {
     const b = sim.budgets[x.name] ?? x.cost;
     const d = Math.round(b - x.cost);
     const max = Math.max(x.cost * 2.5, sim.total * 0.3, 1000);
+    const progress = clamp((b / max) * 100, 0, 100);
+    const direction = d > 0 ? 'increase' : d < 0 ? 'decrease' : 'neutral';
+    const trackColor = d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : 'var(--blue)';
     return `<div class="sim-row">
       <div class="sim-name"><div class="n">${esc(x.name)}</div><div class="m">${esc(x.type)} · ${x.roas != null ? fmtRoas(x.roas) + ' ROAS' : 'ROAS N/A'} · ${x.cpa != null ? money(x.cpa, { compact: true }) + ' CPA' : 'CPA N/A'}</div></div>
-      <div class="sim-input"><input type="number" min="0" step="50" value="${Math.round(b)}" data-sim-input="${esc(x.name)}" aria-label="Budget for ${esc(x.name)}" style="width:100%"></div>
-      <div class="sim-ctrl"><input type="range" min="0" max="${Math.round(max)}" step="50" value="${Math.round(b)}" data-sim-range="${esc(x.name)}" aria-label="Budget slider for ${esc(x.name)}"></div>
+      <div class="sim-input"><input class="sim-${direction}" type="number" min="0" step="50" value="${Math.round(b)}" data-sim-input="${esc(x.name)}" aria-label="Budget for ${esc(x.name)}" style="width:100%"></div>
+      <div class="sim-ctrl"><input type="range" min="0" max="${Math.round(max)}" step="50" value="${Math.round(b)}" data-sim-range="${esc(x.name)}" aria-label="Budget slider for ${esc(x.name)}" style="--sim-progress:${progress.toFixed(1)}%;--sim-color:${trackColor}"></div>
       <div class="sim-delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'zero'}" data-sim-delta="${esc(x.name)}">${d === 0 ? 'no change' : (d > 0 ? '+' : '') + money(d, { compact: true })}</div>
     </div>`;
   }).join('');
@@ -1795,6 +1798,12 @@ function bindEvents() {
         const d = sim.budgets[name] - camp.cost;
         out.textContent = d === 0 ? 'no change' : (d > 0 ? '+' : '') + fmtMoney(d, c.ds.currency, { compact: true });
         out.className = `sim-delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'zero'}`;
+        const direction = d > 0 ? 'increase' : d < 0 ? 'decrease' : 'neutral';
+        const trackColor = d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : 'var(--blue)';
+        const max = parseFloat(t.max) || 1;
+        t.style.setProperty('--sim-progress', `${clamp((sim.budgets[name] / max) * 100, 0, 100).toFixed(1)}%`);
+        t.style.setProperty('--sim-color', trackColor);
+        if (num) num.className = `sim-${direction}`;
       }
       if (num) num.value = Math.round(sim.budgets[name]);
       updateSimScenarios(c, sim);

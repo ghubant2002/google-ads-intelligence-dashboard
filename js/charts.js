@@ -57,8 +57,8 @@ export function donut(items, opts = {}) {
     return el;
   }).join('');
   const center = opts.center === false ? '' : `
-    <text x="${c}" y="${c - 4}" text-anchor="middle" fill="currentColor" font-size="19" font-weight="650" font-family="inherit" letter-spacing="-.5">${escapeHtml(opts.centerValue || fmtCompact(total))}</text>
-    <text x="${c}" y="${c + 13}" text-anchor="middle" fill="#8c9ab4" font-size="10" font-family="inherit">${escapeHtml(opts.centerLabel || 'total')}</text>`;
+    <text class="chart-primary" x="${c}" y="${c - 4}" text-anchor="middle" font-size="19" font-weight="650" font-family="inherit" letter-spacing="-.5">${escapeHtml(opts.centerValue || fmtCompact(total))}</text>
+    <text class="chart-muted" x="${c}" y="${c + 13}" text-anchor="middle" font-size="10" font-family="inherit">${escapeHtml(opts.centerLabel || 'total')}</text>`;
   return `<div class="chart"><svg viewBox="0 0 ${size} ${size}" width="100%" style="max-width:${size}px" role="img" aria-label="${escapeHtml(opts.aria || 'Donut chart')}">${arcs}${center}</svg></div>`;
 }
 
@@ -75,13 +75,13 @@ export function lineChart({ labels, series, height = 300, yFmt = (v) => fmtCompa
   const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => {
     const gy = pad.t + ih - f * ih;
     return `<line x1="${pad.l}" y1="${gy}" x2="${W - pad.r}" y2="${gy}" class="gridline"/>
-      <text x="${pad.l - 9}" y="${gy + 3.5}" text-anchor="end">${escapeHtml(yFmt(min + f * span))}</text>`;
+      <text class="chart-muted" x="${pad.l - 9}" y="${gy + 3.5}" text-anchor="end">${escapeHtml(yFmt(min + f * span))}</text>`;
   }).join('');
   const step = Math.max(1, Math.ceil(labels.length / 7));
   const xLabels = labels.map((l, i) => {
     if (!(i % step === 0 || i === labels.length - 1)) return '';
     const anchor = i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle';
-    return `<text x="${x(i)}" y="${H - 9}" text-anchor="${anchor}">${escapeHtml(fmtDateShort(l))}</text>`;
+    return `<text class="chart-muted" x="${x(i)}" y="${H - 9}" text-anchor="${anchor}">${escapeHtml(fmtDateShort(l))}</text>`;
   }).join('');
   const paths = series.map((s, si) => {
     const color = s.color || colorFor(si);
@@ -113,7 +113,7 @@ export function scatter({ points, xFmt = (v) => fmtCompact(v), yFmt = (v) => (is
   const grid = [0, 0.25, 0.5, 0.75, 1].map((f) => {
     const gy = pad.t + ih - f * ih;
     return `<line x1="${pad.l}" y1="${gy}" x2="${W - pad.r}" y2="${gy}" class="gridline"/>
-      <text x="${pad.l - 9}" y="${gy + 3.5}" text-anchor="end">${escapeHtml(yFmt(yMax * f))}</text>`;
+      <text class="chart-muted" x="${pad.l - 9}" y="${gy + 3.5}" text-anchor="end">${escapeHtml(yFmt(yMax * f))}</text>`;
   }).join('');
   const avgX = xs.reduce((a, b) => a + b, 0) / xs.length;
   const avgY = ys.reduce((a, b) => a + b, 0) / ys.length;
@@ -121,15 +121,15 @@ export function scatter({ points, xFmt = (v) => fmtCompact(v), yFmt = (v) => (is
     const r = 6 + Math.sqrt((p.value || 0) / maxSize) * 16;
     return `<circle cx="${x(p.x)}" cy="${y(p.y)}" r="${r}" fill="${p.color || colorFor(i)}" fill-opacity=".28" stroke="${p.color || colorFor(i)}" stroke-width="1.4" style="cursor:pointer">
       <title>${escapeHtml(p.label)}: spend ${escapeHtml(xFmt(p.x))}, ROAS ${escapeHtml(yFmt(p.y))}</title></circle>
-      <text x="${x(p.x)}" y="${y(p.y) - r - 3}" text-anchor="middle" fill="#8c9ab4" font-size="9.5">${escapeHtml(p.short || '')}</text>`;
+      <text class="chart-muted" x="${x(p.x)}" y="${y(p.y) - r - 3}" text-anchor="middle" font-size="9.5">${escapeHtml(p.short || '')}</text>`;
   }).join('');
   return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spend versus ROAS scatter plot">
     ${grid}
     <line x1="${x(avgX)}" y1="${pad.t}" x2="${x(avgX)}" y2="${pad.t + ih}" stroke="rgba(148,163,184,.3)" stroke-dasharray="4 4"/>
     <line x1="${pad.l}" y1="${y(avgY)}" x2="${W - pad.r}" y2="${y(avgY)}" stroke="rgba(148,163,184,.3)" stroke-dasharray="4 4"/>
     ${dots}
-    <text x="${W - pad.r}" y="${H - 8}" text-anchor="end" fill="#64718a" font-size="10">Spend →</text>
-    <text x="12" y="${pad.t + 10}" fill="#64718a" font-size="10" transform="rotate(-90 12 ${pad.t + 10})">ROAS →</text>
+    <text class="chart-muted" x="${W - pad.r}" y="${H - 8}" text-anchor="end" font-size="10">Spend →</text>
+    <text class="chart-muted" x="12" y="${pad.t + 10}" font-size="10" transform="rotate(-90 12 ${pad.t + 10})">ROAS →</text>
   </svg></div>`;
 }
 
